@@ -16,9 +16,9 @@ nothing else.
 files (window borders, colours, icons, wallpaper). The taskbar and the
 window contents are mock-ups, not a screenshot of a running system.*
 
-> **Status: not built or booted yet.** Everything here was written and
-> checked file by file, but the image has not yet been built in GitHub
-> Actions or run on a real PC. See [What still needs checking](#what-still-needs-checking).
+> **Status: built, not booted yet.** All three images build in GitHub
+> Actions and can be downloaded without signing in (since 24 Dec 2026), but
+> none has run on a real PC yet. See [What still needs checking](#what-still-needs-checking).
 
 ## What's different from stock Bazzite
 
@@ -240,9 +240,9 @@ BASE_IMAGE=ghcr.io/ublue-os/bazzite-deck-nvidia:stable just build windblows-deck
 
 ## What still needs checking
 
-Nobody has built or run WindBlows yet. On the first real install, check:
+The images build, but nobody has run WindBlows yet. On the first real install, check:
 
-- The image builds and boots, on the AMD/Intel and both NVIDIA images.
+- The image boots, on the AMD/Intel and both NVIDIA images.
 - Gaming Mode image: the PC starts in Big Picture, and Switch to Desktop
   opens the WindBlows desktop.
 - The window borders draw right: glass, the red close button, maximised
