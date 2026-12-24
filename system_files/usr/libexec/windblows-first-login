@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# Runs at Plasma login (see /etc/xdg/autostart/windblows-first-login.desktop)
+# and does its work once per user.
+#
+# New users already get the WindBlows taskbar from the global theme. People
+# who rebased an existing Bazzite install keep their old panels, because
+# Plasma only builds a default layout for a fresh account. This asks them
+# once whether to switch; colours, borders and fonts switch on their own.
+#
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/windblows"
+DONE="$STATE_DIR/first-login-done"
+APPLETSRC="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+
+[[ -e "$DONE" ]] && exit 0
+mkdir -p "$STATE_DIR"
+
+# Accounts made before WindBlows did not get /etc/skel's Recycle Bin icon.
+SKEL_BIN="/etc/skel/Desktop/Recycle Bin.desktop"
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+[[ -n "$DESKTOP_DIR" ]] || DESKTOP_DIR="$HOME/Desktop"
+if [[ "$DESKTOP_DIR" != "$HOME" && -d "$DESKTOP_DIR" && -r "$SKEL_BIN" \
+      && ! -e "$DESKTOP_DIR/Recycle Bin.desktop" ]]; then
+    cp "$SKEL_BIN" "$DESKTOP_DIR/" || true
+fi
+
+# Give plasmashell time to build its layout on a first login.
+sleep 10
+
+# Say so while windblows-apps.service is still downloading Discord and co.
+if [[ "$(systemctl show -p ActiveState --value windblows-apps.service 2>/dev/null)" == activating ]] \
+        && command -v notify-send >/dev/null; then
+    notify-send --app-name=WindBlows --icon=windblows-start "Installing your apps" \
+        "Discord, Spotify and the rest are downloading in the background. They show up in the Start menu when they're ready." || true
+fi
+
+# Does the running desktop already have the WindBlows Start orb? Ask
+# plasmashell itself (its config file can lag behind); fall back to the file.
+has_windblows_taskbar() {
+    local script='var f=false;panels().forEach(function(p){p.widgets("org.kde.plasma.kickoff").forEach(function(w){w.currentConfigGroup=["General"];if(w.readConfig("icon","")=="windblows-start")f=true;});});print(f?"yes":"no");'
+    local answer
+    if answer="$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell \
+            evaluateScript s "$script" 2>/dev/null)"; then
+        [[ "$answer" == *yes* ]]
+        return
+    fi
+    grep -q '^icon=windblows-start$' "$APPLETSRC" 2>/dev/null
+}
+
+if has_windblows_taskbar; then
+    touch "$DONE"
+    exit 0
+fi
+
+if ! command -v kdialog >/dev/null; then
+    exit 0
+fi
+
+touch "$DONE"
+if kdialog --title "WindBlows" \
+    --yes-label "Switch now" --no-label "Keep my layout" \
+    --yesno "Switch to the WindBlows taskbar and Start menu?
+
+This replaces your current panels and desktop widgets. Colours, window borders and fonts have already switched.
+
+You can do this later with:  ujust windblows-taskbar"; then
+    exec /usr/bin/windblows-apply --layout
+fi

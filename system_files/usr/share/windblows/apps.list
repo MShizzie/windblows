@@ -1,0 +1,34 @@
+# Apps WindBlows installs from Flathub on the first boot that has internet.
+# One Flatpak ref per line; text after # is a comment. Removing a line stops
+# new installs of it; it does not uninstall it from PCs that already have it.
+# An app a user uninstalls is not installed again.
+#
+# Already part of Bazzite, so not listed: Steam, Lutris, Tailscale, Git.
+# An app the PC already has (as a Flatpak or a system package) is skipped.
+
+# Chat, music, browser
+app/com.discordapp.Discord/x86_64/stable             # Discord
+app/com.spotify.Client/x86_64/stable                 # Spotify
+app/com.microsoft.Edge/x86_64/stable                 # Microsoft Edge
+
+# Games and launchers
+app/com.heroicgameslauncher.hgl/x86_64/stable        # Epic Games (and GOG, Amazon) through Heroic
+app/com.usebottles.bottles/x86_64/stable             # Bottles: runs Windows programs that have no Linux version
+
+# Making things
+app/org.blender.Blender/x86_64/stable                # Blender
+app/com.unity.UnityHub/x86_64/stable                 # Unity Hub (installs Unity editors for Linux)
+app/com.visualstudio.code/x86_64/stable              # Visual Studio Code (stands in for Visual Studio)
+app/com.obsproject.Studio/x86_64/stable              # OBS Studio (stands in for Streamlabs Desktop)
+runtime/com.obsproject.Studio.Plugin.DroidCam/x86_64/stable   # DroidCam: phone as webcam, inside OBS
+
+# Office and files
+app/org.kde.ark/x86_64/stable                        # Ark: zip, rar and 7z archives (stands in for WinRAR)
+app/org.kde.gwenview/x86_64/stable                   # Gwenview: photos (stands in for Windows Photos)
+app/org.libreoffice.LibreOffice/x86_64/stable        # LibreOffice
+app/org.localsend.localsend_app/x86_64/stable        # LocalSend
+app/org.freedownloadmanager.Manager/x86_64/stable    # Free Download Manager
+
+# Hardware
+app/org.openrgb.OpenRGB/x86_64/stable                # OpenRGB: RGB lighting (stands in for ASUS Aura / Armoury Crate)
+app/io.github.wivrn.wivrn/x86_64/stable              # WiVRn: Quest PC VR streaming (stands in for Virtual Desktop / Meta Link)

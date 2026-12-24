@@ -1,0 +1,6 @@
+# WindBlows: play the startup chime when the desktop starts.
+# Plasma's plasma-startup-sound reads this event. Per-user changes go to
+# ~/.config/plasma_workspace.notifyrc ("ujust windblows-startup-sound").
+[Event/startkde]
+Action=Sound
+Sound=/usr/share/sounds/windblows/windblows-startup.wav

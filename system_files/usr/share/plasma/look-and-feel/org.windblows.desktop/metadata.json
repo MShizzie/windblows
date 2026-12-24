@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "WindBlows"
+            }
+        ],
+        "Category": "",
+        "Description": "Windows 7 glass meets Windows 8.1 flat. Because Windows Fucking Sucks.",
+        "Id": "org.windblows.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "WindBlows",
+        "Version": "1.0"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Windows;Taskbar;Start;",
+    "X-Plasma-APIVersion": "2"
+}

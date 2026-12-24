@@ -1,0 +1,239 @@
+<!doctype html>
+<!--
+  WindBlows desktop preview.
+
+  What is real: the wallpaper, the Start orb and Start screen icons, and the
+  window borders, which are drawn from the shipped Aurorae SVGs the way
+  KDE's FrameSvg does it (nine pieces, corners fixed, edges stretched).
+  What is approximated: the taskbar, tray, clock and window contents. Those
+  are KDE widgets that only exist on a running Plasma desktop.
+
+  Open with a Chromium browser started with --allow-file-access-from-files.
+  ?icons=<file URL of a folder of Breeze icons>  &zoom=1 for a title bar close-up
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Selawik; src: url(../../system_files/usr/share/fonts/selawik/selawk.ttf); }
+  @font-face { font-family: Selawik; font-weight: 600; src: url(../../system_files/usr/share/fonts/selawik/selawksb.ttf); }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    position: relative; font: 13px Selawik, sans-serif; color: #141414;
+    background: url(../../system_files/usr/share/wallpapers/WindBlows/contents/images/3840x2160.jpg) center / cover;
+  }
+  #svgs { position: absolute; left: -10000px; top: 0; }
+  .win { position: absolute; }
+  .win .blur { position: absolute; backdrop-filter: blur(9px); }
+  .win canvas { position: absolute; left: 0; top: 0; }
+  .win .client { position: absolute; overflow: hidden; background: #fff; }
+  .title { position: absolute; text-align: center; white-space: nowrap; overflow: hidden;
+           text-overflow: ellipsis; font-size: 13.3px; line-height: 24px; }
+
+  /* Dolphin-like file window, in the WindBlows colour scheme */
+  .tb { height: 38px; background: rgb(233,240,249); border-bottom: 1px solid #d3dbe6;
+        display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+  .tb img { width: 22px; height: 22px; padding: 4px; }
+  .crumb { flex: 1; margin-left: 8px; height: 26px; line-height: 26px; padding: 0 8px;
+           background: #fff; border: 1px solid #c8d1dc; }
+  .search { width: 180px; height: 26px; line-height: 26px; padding: 0 8px; color: #777;
+            background: #fff; border: 1px solid #c8d1dc; }
+  .main { position: absolute; top: 39px; left: 0; right: 0; bottom: 24px; display: flex; }
+  .places { width: 190px; background: rgb(240,240,240); border-right: 1px solid #dadada; padding-top: 8px; }
+  .places .h { color: #6d6d6d; font-size: 12px; padding: 8px 12px 4px; }
+  .places div.i { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; }
+  .places div.i img { width: 18px; height: 18px; }
+  .places div.sel { background: rgb(51,153,255); color: #fff; }
+  .grid { flex: 1; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start;
+          gap: 6px 10px; padding: 14px; }
+  .grid div { width: 96px; text-align: center; padding: 6px 0; }
+  .grid img { width: 64px; height: 64px; display: block; margin: 0 auto 4px; }
+  .grid div.sel { background: rgba(51,153,255,0.18); outline: 1px solid rgba(51,153,255,0.55); }
+  .status { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; line-height: 24px;
+            padding: 0 10px; background: rgb(240,240,240); border-top: 1px solid #dadada; color: #555; }
+  .editor { padding: 12px 16px; font: 14px/1.55 "Consolas", monospace; color: #222; }
+
+  /* Taskbar approximation: dark blue glass, blurred and saturated behind */
+  #taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 42px;
+             backdrop-filter: blur(16px) saturate(1.8) brightness(0.75);
+             background: rgba(16,32,52,0.62); border-top: 1px solid rgba(255,255,255,0.14);
+             display: flex; align-items: center; color: #fff; }
+  .slot { height: 42px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .slot.task { width: 54px; }
+  .slot.task img { width: 32px; height: 32px; }
+  .slot.running::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px;
+                         background: rgba(255,255,255,0.55); }
+  .slot.active { background: rgba(255,255,255,0.14); }
+  .slot.active::after { background: rgb(102,176,255); }
+  .tray { display: flex; gap: 10px; padding: 0 10px; }
+  .tray img { width: 18px; height: 18px; filter: invert(1) brightness(2); }
+  .clock { text-align: center; line-height: 16px; padding: 0 10px; font-size: 12.5px; }
+  .desk { position: absolute; left: 18px; top: 18px; width: 86px; text-align: center; color: #fff;
+          text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+  .desk img { width: 48px; height: 48px; display: block; margin: 0 auto 4px; }
+  #label { position: absolute; right: 16px; top: 12px; color: rgba(255,255,255,0.75); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="svgs"></div>
+<div class="desk"><img data-icon="user-trash">Recycle Bin</div>
+<div id="label">WindBlows preview (taskbar and window contents approximated)</div>
+
+<div id="taskbar">
+  <div class="slot" style="width:50px"><img src="../../art/windblows-start.svg" style="width:36px;height:36px"></div>
+  <div class="slot" style="width:42px"><img src="../../art/windblows-start-screen.svg" style="width:30px;height:30px"></div>
+  <div class="slot task"><img data-icon="internet-web-browser"></div>
+  <div class="slot task running active"><img data-icon="system-file-manager"></div>
+  <div class="slot task"><img data-icon="applications-games"></div>
+  <div class="slot task"><img data-icon="plasmadiscover"></div>
+  <div class="slot task"><img data-icon="system-software-update"></div>
+  <div class="slot task running"><img data-icon="accessories-text-editor"></div>
+  <div style="flex:1"></div>
+  <div class="tray"><img data-icon="network-wireless-100"><img data-icon="audio-volume-high"><img data-icon="battery-080"></div>
+  <div class="clock">2:45 PM<br>12/17/2026</div>
+  <div class="slot" style="width:34px;border-left:1px solid rgba(255,255,255,0.18)"><img data-icon="user-desktop-22" style="width:18px;height:18px;filter:invert(1) brightness(2)"></div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search);
+// icons: Breeze SVG folder. theme: optional folder of PNGs (e.g. Oxygen) tried
+// first, falling back to Breeze the way Oxygen's index.theme inherits it.
+const ICONS = q.get('icons') || './icons';
+const THEME_ICONS = q.get('theme');
+function setIcon(im, name) {
+  im.onerror = () => { im.onerror = null; im.src = ICONS + '/' + name + '.svg'; };
+  im.src = THEME_ICONS ? THEME_ICONS + '/' + name + '.png' : ICONS + '/' + name + '.svg';
+}
+for (const im of document.querySelectorAll('img[data-icon]')) setIcon(im, im.dataset.icon);
+
+const THEME = '../../system_files/usr/share/aurorae/themes/WindBlows/';
+function load(path) {
+  const x = new XMLHttpRequest(); x.open('GET', path, false); x.send(); return x.responseText;
+}
+function ini(text) {
+  const o = {}; for (const l of text.split(/\r?\n/)) { const m = l.match(/^(\w+)=(.*)$/); if (m) o[m[1]] = m[2]; } return o;
+}
+const rc = ini(load(THEME + 'WindBlowsrc'));
+const N = k => parseInt(rc[k], 10);
+const pad = { l: N('PaddingLeft'), r: N('PaddingRight'), t: N('PaddingTop'), b: N('PaddingBottom') };
+const titleTop = N('TitleEdgeTop') + Math.max(N('TitleHeight'), N('ButtonHeight')) + N('TitleEdgeBottom');
+const brd = { l: N('BorderLeft'), r: N('BorderRight'), b: N('BorderBottom'), t: titleTop };
+
+document.getElementById('svgs').innerHTML = load(THEME + 'decoration.svg').replace(/^<\?xml[^>]*>/, '');
+function piece(prefix, name) {
+  const el = document.getElementById(prefix + '-' + name);
+  if (!el) throw new Error('missing element ' + prefix + '-' + name);
+  const b = el.getBBox(); return [b.x, b.y, b.width, b.height];
+}
+function image(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(i); i.src = src; }); }
+
+// Same arithmetic as KSvg::FrameSvg with all borders enabled.
+function drawFrame(ctx, img, prefix, W, H) {
+  const p = n => piece(prefix, n);
+  const tl = p('topleft'), tr = p('topright'), bl = p('bottomleft');
+  const L = tl[2], T = tl[3], R = tr[2], B = bl[3];
+  const d = (s, x, y, w, h) => ctx.drawImage(img, s[0], s[1], s[2], s[3], x, y, w, h);
+  d(tl, 0, 0, L, T); d(p('top'), L, 0, W - L - R, T); d(tr, W - R, 0, R, T);
+  d(p('left'), 0, T, L, H - T - B); d(p('center'), L, T, W - L - R, H - T - B); d(p('right'), W - R, T, R, H - T - B);
+  d(bl, 0, H - B, L, B); d(p('bottom'), L, H - B, W - L - R, B); d(p('bottomright'), W - R, H - B, R, B);
+  return { L, T, R, B };
+}
+
+const STATES = ['active', 'hover', 'pressed', 'inactive', 'hover-inactive', 'pressed-inactive', 'deactivated', 'deactivated-inactive'];
+async function button(ctx, kind, state, x, y) {
+  const img = await image(THEME + kind + '.svg');
+  const w = kind === 'close' ? N('ButtonWidthClose') : N('ButtonWidth'), h = N('ButtonHeight');
+  const i = STATES.indexOf(state);
+  ctx.drawImage(img, i * (w + 4), 0, w, h, x, y, w, h);
+  return w;
+}
+
+async function makeWindow({ x, y, w, h, active, title, icon, html, buttons }) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = w + brd.l + brd.r + pad.l + pad.r, H = h + brd.t + brd.b + pad.t + pad.b;
+  const box = document.createElement('div'); box.className = 'win';
+  box.style.cssText = `left:${x - brd.l - pad.l}px;top:${y - brd.t - pad.t}px;width:${W}px;height:${H}px`;
+  const blur = document.createElement('div'); blur.className = 'blur';
+  blur.style.cssText = `left:${pad.l}px;top:${pad.t}px;width:${W - pad.l - pad.r}px;height:${H - pad.t - pad.b}px`;
+  const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  box.append(blur, cv); document.body.append(box);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const deco = await image(THEME + 'decoration.svg');
+  drawFrame(ctx, deco, active ? 'decoration' : 'decoration-inactive', W, H);
+
+  // Buttons on the right (I A X), title edge right + padding from the edge.
+  let bx = W - pad.r - N('TitleEdgeRight'), by = pad.t + N('TitleEdgeTop') + N('ButtonMarginTop');
+  const states = buttons || {};
+  for (const kind of ['close', 'maximize', 'minimize']) {
+    const bw = kind === 'close' ? N('ButtonWidthClose') : N('ButtonWidth');
+    bx -= bw;
+    await button(ctx, kind, states[kind] || (active ? 'active' : 'inactive'), bx, by);
+  }
+  // App icon (menu button) on the left.
+  const ix = pad.l + N('TitleEdgeLeft'), mw = N('ButtonWidthMenu');
+  const ic = await (THEME_ICONS ? image(THEME_ICONS + '/' + icon + '.png').then(i => i.naturalWidth ? i : image(ICONS + '/' + icon + '.svg')) : image(ICONS + '/' + icon + '.svg'));
+  const isz = Math.min(mw, N('ButtonHeight'));
+  ctx.drawImage(ic, ix, by + (N('ButtonHeight') - isz) / 2, isz, isz);
+
+  const t = document.createElement('div'); t.className = 'title'; t.textContent = title;
+  const left = ix + mw + N('TitleBorderLeft'), right = W - bx + N('TitleBorderRight');
+  t.style.cssText = `left:${left}px;right:${right}px;top:${pad.t + N('TitleEdgeTop')}px;height:${N('TitleHeight')}px;` +
+    `color:rgb(${(active ? rc.ActiveTextColor : rc.InactiveTextColor).split(',').slice(0, 3).join(',')})`;
+  box.append(t);
+
+  const c = document.createElement('div'); c.className = 'client';
+  c.style.cssText = `left:${pad.l + brd.l}px;top:${pad.t + brd.t}px;width:${w}px;height:${h}px`;
+  c.innerHTML = html; box.append(c);
+  for (const im of c.querySelectorAll('img[data-icon]')) setIcon(im, im.dataset.icon);
+  return box;
+}
+
+const files = `
+<div class="tb"><img data-icon="go-previous"><img data-icon="go-next"><img data-icon="go-up">
+  <div class="crumb">Home</div><img data-icon="view-list-icons"><div class="search">Search</div></div>
+<div class="main">
+  <div class="places">
+    <div class="h">Places</div>
+    <div class="i sel"><img data-icon="user-home">Home</div>
+    <div class="i"><img data-icon="user-desktop-22">Desktop</div>
+    <div class="i"><img data-icon="folder-documents-22">Documents</div>
+    <div class="i"><img data-icon="folder-download">Downloads</div>
+    <div class="i"><img data-icon="folder-music-22">Music</div>
+    <div class="i"><img data-icon="folder-pictures-22">Pictures</div>
+    <div class="i"><img data-icon="folder-videos-22">Videos</div>
+    <div class="i"><img data-icon="user-trash-22">Recycle Bin</div>
+    <div class="h">Devices</div>
+    <div class="i"><img data-icon="drive-harddisk">Local Disk</div>
+  </div>
+  <div class="grid">
+    <div><img data-icon="user-desktop">Desktop</div>
+    <div class="sel"><img data-icon="folder-documents">Documents</div>
+    <div><img data-icon="folder-downloads">Downloads</div>
+    <div><img data-icon="folder-music">Music</div>
+    <div><img data-icon="folder-pictures">Pictures</div>
+    <div><img data-icon="folder-videos">Videos</div>
+    <div><img data-icon="folder">Games</div>
+  </div>
+</div>
+<div class="status">7 folders</div>`;
+const notes = `<div class="editor">Things I will not miss:<br><br>
+- "Updating. Don't turn off your PC." at 2 AM<br>- Ads in the Start menu<br>- A Microsoft account to log in to my own computer<br>
+- Copilot<br><br>Things I will miss:<br><br>- </div>`;
+
+(async () => {
+  const zoom = q.get('zoom') === '1';
+  if (zoom) {
+    document.body.style.zoom = 3;
+  }
+  const hover = q.get('hover');
+  await makeWindow({ x: 1010, y: 120, w: 720, h: 470, active: false, title: 'notes.txt - KWrite',
+                     icon: 'accessories-text-editor', html: notes });
+  await makeWindow({ x: 250, y: 170, w: 940, h: 560, active: true, title: 'Home - Dolphin',
+                     icon: 'system-file-manager', html: files,
+                     buttons: hover ? { [hover]: 'hover' } : undefined });
+  document.title = 'ready';
+})().catch(e => { document.body.insertAdjacentHTML('beforeend', '<pre style="position:absolute;top:0;left:0;background:#fff;color:red;font-size:20px">' + e.stack + '</pre>'); document.title = 'error'; });
+</script>
+</body>
+</html>

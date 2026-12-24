@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WindBlows Start screen button: flat tiles of different sizes, the
+     Windows 8.1 Start screen in miniature. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="8"  y="12" width="22" height="18" fill="#2b88d8"/>
+  <rect x="33" y="12" width="9"  height="18" fill="#8e5cc2"/>
+  <rect x="45" y="12" width="11" height="8"  fill="#1fa3a3"/>
+  <rect x="45" y="22" width="11" height="8"  fill="#d24f8a"/>
+  <rect x="8"  y="33" width="9"  height="19" fill="#e0574c"/>
+  <rect x="20" y="33" width="22" height="19" fill="#27a35a"/>
+  <rect x="45" y="33" width="11" height="19" fill="#f2a93b"/>
+</svg>

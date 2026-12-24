@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "WindBlows"
+            }
+        ],
+        "Id": "WindBlows",
+        "License": "CC-BY-SA-4.0",
+        "Name": "WindBlows"
+    }
+}

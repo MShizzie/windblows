@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# Installs the apps in /usr/share/windblows/apps.list from Flathub, system
+# wide. Run at boot by windblows-apps.service (and by "ujust windblows-apps").
+#
+# Each app is handled once per PC: when it is installed (by this script or
+# already), its ref goes into $DONE and is never touched again, so an app the
+# user uninstalls stays uninstalled. An app the PC already has, as a Flatpak or
+# as a system package, is skipped. Failed installs (no internet, Flathub
+# down) are retried on the next run.
+#
+set -uo pipefail
+
+LIST="${WINDBLOWS_APPS_LIST:-/usr/share/windblows/apps.list}"
+STATE_DIR="${WINDBLOWS_STATE_DIR:-/var/lib/windblows}"
+SYSTEM_APPS="${WINDBLOWS_SYSTEM_APPS:-/usr/share/applications}"
+DONE="$STATE_DIR/apps-done"
+
+[[ -r "$LIST" ]] || { echo "No app list at $LIST" >&2; exit 0; }
+
+mkdir -p "$STATE_DIR"
+touch "$DONE"
+
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+flatpak remote-modify --system --enable flathub || true
+
+already_there() {
+    flatpak info --system "$1" >/dev/null 2>&1 && return 0
+    flatpak info --user "$1" >/dev/null 2>&1 && return 0
+    [[ -e "$SYSTEM_APPS/$1.desktop" ]]
+}
+
+failed=0
+installed=0
+while read -r line; do
+    ref="${line%%#*}"
+    ref="${ref//[[:space:]]/}"
+    [[ -z "$ref" ]] && continue
+    grep -qxF "$ref" "$DONE" && continue
+
+    # app/ID/ARCH/BRANCH -> ID, for messages and the "already there" check
+    id="$(cut -d/ -f2 <<< "$ref")"
+    if already_there "$id"; then
+        echo "$id: already installed"
+        echo "$ref" >> "$DONE"
+        continue
+    fi
+
+    echo "$id: installing"
+    if flatpak install --system --noninteractive --assumeyes flathub "$ref"; then
+        echo "$ref" >> "$DONE"
+        installed=$((installed + 1))
+    else
+        echo "$id: install failed, will try again next boot" >&2
+        failed=$((failed + 1))
+    fi
+done < "$LIST"
+
+echo "WindBlows apps: $installed installed, $failed failed"
+# Exit 0 even when some failed: the next boot retries, and a failed unit
+# would only alarm people about a temporary network problem.
+exit 0

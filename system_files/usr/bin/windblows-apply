@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# windblows-apply [--layout]
+#
+# Apply the WindBlows look to the current user.
+#   (no option)  colours, glass taskbar style, window borders, cursor,
+#                wallpaper, splash. Panels and desktop widgets are kept.
+#   --layout     also replace the panels and desktop with the WindBlows
+#                taskbar (Start orb, Start screen, pinned apps, tray, clock).
+#
+set -euo pipefail
+
+LNF=org.windblows.desktop
+
+case "${1:-}" in
+    --layout)
+        plasma-apply-lookandfeel --apply "$LNF" --resetLayout
+        ;;
+    "")
+        plasma-apply-lookandfeel --apply "$LNF"
+        ;;
+    -h|--help)
+        sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    *)
+        echo "windblows-apply: unknown option '$1' (try --help)" >&2
+        exit 2
+        ;;
+esac

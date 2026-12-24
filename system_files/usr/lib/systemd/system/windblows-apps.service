@@ -1,0 +1,16 @@
+[Unit]
+Description=Install the WindBlows apps from Flathub
+Documentation=file:///usr/share/windblows/apps.list
+Wants=network-online.target
+After=network-online.target bazzite-flatpak-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/windblows-apps
+# Downloads can take a while on a slow connection; never time out.
+TimeoutStartSec=0
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

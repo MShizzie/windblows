@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "WindBlows"
+            }
+        ],
+        "Category": "",
+        "Description": "Dark blue glass taskbar and menus over Breeze shapes",
+        "EnabledByDefault": true,
+        "Id": "windblows",
+        "License": "LGPL-2.1-or-later",
+        "Name": "WindBlows Glass",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

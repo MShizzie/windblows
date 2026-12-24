@@ -1,0 +1,6 @@
+# Everything here runs on Linux: keep Unix line endings, even when edited on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.ttf binary

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WindBlows first login
+Comment=Offers the WindBlows taskbar once to users who rebased from Bazzite
+Exec=/usr/libexec/windblows-first-login
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

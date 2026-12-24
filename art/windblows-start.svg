@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WindBlows Start orb. Round like Windows 7, flat like Windows 8.1.
+     The emblem is three gusts of wind (WindBlows), not a window or a flag. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b8fe3"/>
+      <stop offset="1" stop-color="#1257b0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#body)"/>
+  <!-- one soft band of light across the top: the Windows 7 glass, toned down -->
+  <path d="M6.6,26 A26,26 0 0 1 57.4,26 C47,22.5 17,22.5 6.6,26 Z" fill="#ffffff" fill-opacity="0.16"/>
+  <circle cx="32" cy="32" r="29.25" fill="none" stroke="#0a3a78" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27.6" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17,27 H36 A5,5 0 1 0 31,22"/>
+    <path d="M14,34.5 H43 A6,6 0 1 1 37,40.5"/>
+    <path d="M20,42 H28"/>
+  </g>
+</svg>

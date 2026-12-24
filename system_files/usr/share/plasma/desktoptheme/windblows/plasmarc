@@ -1,0 +1,21 @@
+[Wallpaper]
+defaultWallpaperTheme=WindBlows
+defaultFileSuffix=.jpg
+defaultWidth=3840
+defaultHeight=2160
+
+# Always glass, never "opaque when a window is maximized" (Windows 7 kept
+# its taskbar see-through).
+[AdaptiveTransparency]
+enabled=false
+
+[BlurBehindEffect]
+enabled=true
+
+# Darken and saturate what shows through the taskbar and menus, so white
+# text stays readable and the colours behind still glow through.
+[ContrastEffect]
+enabled=true
+contrast=0.25
+intensity=0.75
+saturation=1.8
