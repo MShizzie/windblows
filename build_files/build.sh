@@ -155,6 +155,8 @@ for f in \
     [[ -s "$f" ]] || { echo "missing: $f" >&2; exit 1; }
 done
 ls /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.so
-fc-list | grep -q "$WB_FONT"
+# No pipe into grep -q here: grep stops at the first match, fc-list gets
+# SIGPIPE and pipefail fails the build (exit 141) although the font is there.
+[[ -n "$(fc-list "$WB_FONT")" ]] || { echo "font missing: $WB_FONT" >&2; exit 1; }
 
 echo "WindBlows build finished."
