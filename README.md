@@ -288,7 +288,7 @@ BASE_IMAGE=ghcr.io/ublue-os/bazzite-deck-nvidia:stable just build windblows-deck
 | `.../windblows/start/` | The Start screen (Python and QML; `windblows-start.py --check` tests every screen, `--mock` previews it on any PC) |
 | `.../plasmoids/org.windblows.startbutton/` | The Start orb on the taskbar |
 | `.../plasma-workspace/env/windblows-caches.sh` | At sign-in, clears the user's KDE icon cache and folder previews once when an update changed the icons (every file in the image has the same date, so KDE can't tell by itself) |
-| `art/` | Source art: Start button, Start screen icon, wallpaper, logo |
+| `art/` | Source art: Start button, Start screen icon, wallpaper, logo, the Firefox icon (cut from the logo; `icons/WindBlows/*/apps/` holds its sizes) |
 | `tools/preview/` | The preview page behind the picture above |
 
 ## What still needs checking
@@ -322,6 +322,8 @@ The images build, but nobody has run WindBlows yet. On the first real install, c
   (`system_files/usr/share/fonts/selawik/LICENSE.txt`).
 - Oxygen icons by KDE, LGPL-3.0-or-later; the recoloured folders are under the
   same licence (`system_files/usr/share/icons/WindBlows/`).
+- The Firefox logo (the 2009 design) is a trademark of the Mozilla Foundation.
+  WindBlows uses it only as Firefox's own icon (`art/firefox.png`).
 - KDE Plasma, Breeze, Aurorae and KWin by KDE.
 - The WindBlows art, window borders, startup chime and scripts are this
   project's own; the repository is Apache-2.0 (`LICENSE`).

@@ -4,12 +4,15 @@ Comment=Oxygen with Windows 7 style yellow folders
 Inherits=oxygen,breeze,hicolor
 Example=folder
 DisplayDepth=32
-# Lets KDE recolour the monochrome Breeze icons this theme inherits (tray,
-# toolbars) to the text colour of whatever they sit on: white on the
-# taskbar, dark in light windows. Without it they stay Breeze dark grey,
-# which can barely be seen on the blue taskbar.
 FollowsColorScheme=true
-Directories=16x16/places,16x16/mimetypes,22x22/places,22x22/mimetypes,32x32/places,32x32/mimetypes,48x48/places,48x48/mimetypes,64x64/places,64x64/mimetypes,128x128/places,128x128/mimetypes,256x256/places,256x256/mimetypes
+Directories=16x16/apps,16x16/places,16x16/mimetypes,22x22/apps,22x22/places,22x22/mimetypes,32x32/apps,32x32/places,32x32/mimetypes,48x48/apps,48x48/places,48x48/mimetypes,64x64/apps,64x64/places,64x64/mimetypes,128x128/apps,128x128/places,128x128/mimetypes,256x256/apps,256x256/places,256x256/mimetypes
+
+[16x16/apps]
+Size=16
+Context=Applications
+Type=Scalable
+MinSize=1
+MaxSize=16
 
 [16x16/places]
 Size=16
@@ -25,6 +28,13 @@ Type=Scalable
 MinSize=1
 MaxSize=16
 
+[22x22/apps]
+Size=22
+Context=Applications
+Type=Scalable
+MinSize=17
+MaxSize=22
+
 [22x22/places]
 Size=22
 Context=Places
@@ -38,6 +48,13 @@ Context=MimeTypes
 Type=Scalable
 MinSize=17
 MaxSize=22
+
+[32x32/apps]
+Size=32
+Context=Applications
+Type=Scalable
+MinSize=23
+MaxSize=32
 
 [32x32/places]
 Size=32
@@ -53,6 +70,13 @@ Type=Scalable
 MinSize=23
 MaxSize=32
 
+[48x48/apps]
+Size=48
+Context=Applications
+Type=Scalable
+MinSize=33
+MaxSize=48
+
 [48x48/places]
 Size=48
 Context=Places
@@ -66,6 +90,13 @@ Context=MimeTypes
 Type=Scalable
 MinSize=33
 MaxSize=48
+
+[64x64/apps]
+Size=64
+Context=Applications
+Type=Scalable
+MinSize=49
+MaxSize=64
 
 [64x64/places]
 Size=64
@@ -81,6 +112,13 @@ Type=Scalable
 MinSize=49
 MaxSize=64
 
+[128x128/apps]
+Size=128
+Context=Applications
+Type=Scalable
+MinSize=65
+MaxSize=128
+
 [128x128/places]
 Size=128
 Context=Places
@@ -94,6 +132,13 @@ Context=MimeTypes
 Type=Scalable
 MinSize=65
 MaxSize=128
+
+[256x256/apps]
+Size=256
+Context=Applications
+Type=Scalable
+MinSize=129
+MaxSize=1024
 
 [256x256/places]
 Size=256

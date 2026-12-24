@@ -372,7 +372,8 @@ foreach ($s in $sizes) {
 }
 
 # index.theme
-$dirs = foreach ($s in $sizes) { foreach ($c in 'places', 'mimetypes') { if (Test-Path (Join-Path $Out "${s}x${s}/$c")) { "${s}x${s}/$c" } } }
+# apps/ holds icons added by hand (the Firefox logo); this script keeps them.
+$dirs = foreach ($s in $sizes) { foreach ($c in 'apps', 'places', 'mimetypes') { if (Test-Path (Join-Path $Out "${s}x${s}/$c")) { "${s}x${s}/$c" } } }
 $sb = New-Object Text.StringBuilder
 [void]$sb.AppendLine('[Icon Theme]')
 [void]$sb.AppendLine('Name=WindBlows')
@@ -380,6 +381,9 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.AppendLine('Inherits=oxygen,breeze,hicolor')
 [void]$sb.AppendLine('Example=folder')
 [void]$sb.AppendLine('DisplayDepth=32')
+# Lets KDE recolour the monochrome Breeze icons this theme inherits (tray,
+# toolbars) to the text colour of whatever they sit on: white on the taskbar.
+[void]$sb.AppendLine('FollowsColorScheme=true')
 [void]$sb.AppendLine('Directories=' + ($dirs -join ','))
 # Each folder covers every size from just above the next smaller one up to its
 # own, so any size asked for is an exact match here (and only ever scaled
@@ -388,7 +392,7 @@ $sb = New-Object Text.StringBuilder
 $owned = @($sizes | Where-Object { Test-Path (Join-Path $Out "${_}x${_}") })
 foreach ($d in $dirs) {
     $size = [int]($d -split 'x')[0]
-    $ctx = if ($d -like '*/places') { 'Places' } else { 'MimeTypes' }
+    $ctx = if ($d -like '*/places') { 'Places' } elseif ($d -like '*/apps') { 'Applications' } else { 'MimeTypes' }
     $i = [array]::IndexOf($owned, $size)
     $min = if ($i -le 0) { 1 } else { $owned[$i - 1] + 1 }
     $max = if ($i -eq $owned.Count - 1) { 1024 } else { $size }
@@ -405,6 +409,9 @@ Copy-Item (Join-Path $Oxygen 'LICENSES/LGPL-3.0-or-later.txt') (Join-Path $Out '
 [IO.File]::WriteAllText((Join-Path $Out 'README'), ("WindBlows icon theme: recoloured folder icons from the Oxygen icon theme`n" +
     "(KDE, https://invent.kde.org/frameworks/oxygen-icons), LGPL-3.0-or-later.`n" +
     "Made by tools/make-folder-icons.ps1 from Oxygen's own yellow folder.`n" +
-    "Everything else comes from Oxygen, which this theme inherits.`n"), (New-Object Text.UTF8Encoding $false))
+    "Everything else comes from Oxygen, which this theme inherits.`n`n" +
+    "apps/firefox.png and apps/org.mozilla.firefox.png are the Firefox logo`n" +
+    "(the 2009 design), a trademark of the Mozilla Foundation, used only to`n" +
+    "mark Firefox itself. They are not covered by the LGPL. Source: art/firefox.png.`n"), (New-Object Text.UTF8Encoding $false))
 
 $report | Sort-Object Changed | Select-Object -First 25 | Format-Table -AutoSize | Out-String -Width 120

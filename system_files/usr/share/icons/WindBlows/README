@@ -2,3 +2,7 @@ WindBlows icon theme: recoloured folder icons from the Oxygen icon theme
 (KDE, https://invent.kde.org/frameworks/oxygen-icons), LGPL-3.0-or-later.
 Made by tools/make-folder-icons.ps1 from Oxygen's own yellow folder.
 Everything else comes from Oxygen, which this theme inherits.
+
+apps/firefox.png and apps/org.mozilla.firefox.png are the Firefox logo
+(the 2009 design), a trademark of the Mozilla Foundation, used only to
+mark Firefox itself. They are not covered by the LGPL. Source: art/firefox.png.

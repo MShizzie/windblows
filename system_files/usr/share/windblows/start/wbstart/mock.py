@@ -21,7 +21,7 @@ APPS = [
     ("com.usebottles.bottles.desktop", "Bottles", "utilities-desktop-extra", ["Utility"]),
     ("io.github.wivrn.wivrn.desktop", "WiVRn", "video-projector", ["Game"]),
     ("org.openrgb.OpenRGB.desktop", "OpenRGB", "preferences-desktop-color", ["Utility"]),
-    ("org.mozilla.firefox.desktop", "Firefox", "internet-web-browser", ["Network"]),
+    ("org.mozilla.firefox.desktop", "Firefox", "org.mozilla.firefox", ["Network"]),
     ("com.discordapp.Discord.desktop", "Discord", "konversation", ["Network"]),
     ("org.kde.dolphin.desktop", "Dolphin", "system-file-manager", ["System"]),
     ("io.github.kolunmi.Bazaar.desktop", "Bazaar", "plasmadiscover", ["System"]),
