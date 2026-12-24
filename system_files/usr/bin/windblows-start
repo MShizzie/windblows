@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#
+# windblows-start [--toggle | --show | --hide | --apps | --search | --charms
+#                  | --settings | --winx | --switcher | --quit]
+#
+# The WindBlows Start screen. The Start orb, the Windows key and a
+# controller (hold View + Menu) all come through here. With an option, tell
+# the running Start screen what to show; D-Bus starts it first if it isn't
+# running. With no option, run it (sign-in does this).
+#
+set -euo pipefail
+
+APP=/usr/share/windblows/start/windblows-start.py
+
+case "${1:-}" in
+    --toggle|--show|--hide|--apps|--search|--charms|--settings|--winx|--switcher|--quit)
+        cmd="${1#--}"
+        if busctl --user --timeout=30 call org.windblows.Start /org/windblows/Start \
+                org.windblows.Start Command s "$cmd" >/dev/null 2>&1; then
+            exit 0
+        fi
+        # The Start screen could not start. Don't leave the orb dead: open
+        # the search bar, which can still find and launch apps.
+        case "$cmd" in
+            hide|quit) exit 0 ;;
+            *) exec krunner ;;
+        esac
+        ;;
+    -h|--help)
+        sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'
+        ;;
+    *)
+        exec python3 "$APP" "$@"
+        ;;
+esac

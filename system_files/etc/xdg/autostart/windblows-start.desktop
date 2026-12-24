@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WindBlows Start screen
+Comment=Keeps the Start screen ready and shows it at sign-in
+Exec=windblows-start --login
+Icon=windblows-start
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

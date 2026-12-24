@@ -8,26 +8,70 @@
 # Plasma only builds a default layout for a fresh account. This asks them
 # once whether to switch; colours, borders and fonts switch on their own.
 #
+# It also swaps, once, the old Start orb (a Kickoff menu plus the Application
+# Dashboard beside it) for the button that opens the new Start screen, on
+# taskbars WindBlows made.
+#
 set -euo pipefail
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/windblows"
 DONE="$STATE_DIR/first-login-done"
+ORB_DONE="$STATE_DIR/start-orb-done"
 APPLETSRC="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 
-[[ -e "$DONE" ]] && exit 0
+[[ -e "$DONE" && -e "$ORB_DONE" ]] && exit 0
 mkdir -p "$STATE_DIR"
+
+shell_script() {
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell \
+        evaluateScript s "$1" 2>/dev/null
+}
 
 # Accounts made before WindBlows did not get /etc/skel's Recycle Bin icon.
 SKEL_BIN="/etc/skel/Desktop/Recycle Bin.desktop"
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
 [[ -n "$DESKTOP_DIR" ]] || DESKTOP_DIR="$HOME/Desktop"
-if [[ "$DESKTOP_DIR" != "$HOME" && -d "$DESKTOP_DIR" && -r "$SKEL_BIN" \
+if [[ ! -e "$DONE" && "$DESKTOP_DIR" != "$HOME" && -d "$DESKTOP_DIR" && -r "$SKEL_BIN" \
       && ! -e "$DESKTOP_DIR/Recycle Bin.desktop" ]]; then
     cp "$SKEL_BIN" "$DESKTOP_DIR/" || true
 fi
 
 # Give plasmashell time to build its layout on a first login.
 sleep 10
+
+# The new Start orb. Only taskbars with the WindBlows Kickoff orb change;
+# the Application Dashboard WindBlows put next to it goes too, since the
+# Start screen replaces both. Retried at the next sign-in if plasmashell
+# isn't answering yet.
+if [[ ! -e "$ORB_DONE" ]]; then
+    orb_script='
+if (knownWidgetTypes.indexOf("org.windblows.startbutton") < 0) {
+    print("no orb widget");
+} else {
+    var swapped = 0;
+    panels().forEach(function (p) {
+        p.widgets("org.kde.plasma.kickoff").forEach(function (k) {
+            k.currentConfigGroup = ["General"];
+            if (k.readConfig("icon", "") !== "windblows-start") return;
+            var at = k.index;
+            var orb = p.addWidget("org.windblows.startbutton");
+            orb.index = at >= 0 ? at : 0;
+            k.remove();
+            swapped++;
+        });
+        p.widgets("org.kde.plasma.kickerdash").forEach(function (d) {
+            d.currentConfigGroup = ["General"];
+            if (d.readConfig("icon", "") === "windblows-start-screen") d.remove();
+        });
+    });
+    print("swapped " + swapped);
+}'
+    if answer="$(shell_script "$orb_script")" && [[ "$answer" == *swapped* ]]; then
+        touch "$ORB_DONE"
+    fi
+fi
+
+[[ -e "$DONE" ]] && exit 0
 
 # Say so while windblows-apps.service is still downloading Discord and co.
 if [[ "$(systemctl show -p ActiveState --value windblows-apps.service 2>/dev/null)" == activating ]] \
@@ -39,14 +83,13 @@ fi
 # Does the running desktop already have the WindBlows Start orb? Ask
 # plasmashell itself (its config file can lag behind); fall back to the file.
 has_windblows_taskbar() {
-    local script='var f=false;panels().forEach(function(p){p.widgets("org.kde.plasma.kickoff").forEach(function(w){w.currentConfigGroup=["General"];if(w.readConfig("icon","")=="windblows-start")f=true;});});print(f?"yes":"no");'
+    local script='var f=false;panels().forEach(function(p){if(p.widgets("org.windblows.startbutton").length)f=true;p.widgets("org.kde.plasma.kickoff").forEach(function(w){w.currentConfigGroup=["General"];if(w.readConfig("icon","")=="windblows-start")f=true;});});print(f?"yes":"no");'
     local answer
-    if answer="$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell \
-            evaluateScript s "$script" 2>/dev/null)"; then
+    if answer="$(shell_script "$script")"; then
         [[ "$answer" == *yes* ]]
         return
     fi
-    grep -q '^icon=windblows-start$' "$APPLETSRC" 2>/dev/null
+    grep -q -e '^icon=windblows-start$' -e '^plugin=org.windblows.startbutton$' "$APPLETSRC" 2>/dev/null
 }
 
 if has_windblows_taskbar; then

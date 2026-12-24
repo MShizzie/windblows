@@ -3,8 +3,8 @@
 // One taskbar along the bottom, Windows 7 style: the Start orb on the left,
 // pinned and running apps as big icons, the tray and a two-line clock on the
 // right, and a "show desktop" strip in the far corner.
-// Next to the orb sits a Windows 8.1 style full-screen Start screen
-// (Application Dashboard), also on Meta+S. Tapping Meta opens the orb menu.
+// The orb and the Windows key open the WindBlows Start screen: Windows 8.1
+// tiles in Windows 7 glass, run by /usr/share/windblows/start.
 
 var WALLPAPER = "file:///usr/share/wallpapers/WindBlows/contents/images/3840x2160.jpg";
 
@@ -27,23 +27,19 @@ function has(plugin) {
     return knownWidgetTypes.indexOf(plugin) !== -1;
 }
 
-// Start orb: Kickoff laid out like the Windows 7 Start menu (programs list on
-// the left, places on the right, labelled power buttons). Meta opens it,
-// because Plasma opens the first launcher it finds.
-var start = panel.addWidget("org.kde.plasma.kickoff");
-start.currentConfigGroup = ["General"];
-start.writeConfig("icon", "windblows-start");
-start.writeConfig("favoritesDisplay", 1);       // list, not grid
-start.writeConfig("applicationsDisplay", 1);    // list
-start.writeConfig("paneSwap", true);            // programs left, categories right
-start.writeConfig("showActionButtonCaptions", true);
-
-// Start screen: the Windows 8.1 full-screen tiles view.
-if (has("org.kde.plasma.kickerdash")) {
-    var startScreen = panel.addWidget("org.kde.plasma.kickerdash");
-    startScreen.currentConfigGroup = ["General"];
-    startScreen.writeConfig("icon", "windblows-start-screen");
-    startScreen.globalShortcut = "Meta+S";
+// Start orb. Meta opens it too, because Plasma sends the Windows key to the
+// first launcher it finds. Should the orb widget ever be missing, fall back
+// to Kickoff laid out like the Windows 7 Start menu.
+if (has("org.windblows.startbutton")) {
+    panel.addWidget("org.windblows.startbutton");
+} else {
+    var start = panel.addWidget("org.kde.plasma.kickoff");
+    start.currentConfigGroup = ["General"];
+    start.writeConfig("icon", "windblows-start");
+    start.writeConfig("favoritesDisplay", 1);       // list, not grid
+    start.writeConfig("applicationsDisplay", 1);    // list
+    start.writeConfig("paneSwap", true);            // programs left, categories right
+    start.writeConfig("showActionButtonCaptions", true);
 }
 
 // Taskbar: pinned apps first, running apps join them, grouped by program.

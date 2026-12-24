@@ -1,0 +1,26 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "WindBlows"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "The Start orb: opens the WindBlows Start screen",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop",
+            "panel"
+        ],
+        "Icon": "windblows-start",
+        "Id": "org.windblows.startbutton",
+        "License": "LGPL-2.1-or-later",
+        "Name": "WindBlows Start",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

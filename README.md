@@ -16,9 +16,10 @@ nothing else.
 files (window borders, colours, icons, wallpaper). The taskbar and the
 window contents are mock-ups, not a screenshot of a running system.*
 
-> **Status: built, not booted yet.** All three images build in GitHub
-> Actions and can be downloaded without signing in (since 24 Dec 2026), but
-> none has run on a real PC yet. See [What still needs checking](#what-still-needs-checking).
+> **Status: boots.** All three images build in GitHub Actions and can be
+> downloaded without signing in. `windblows-deck-nvidia` has booted on one
+> real PC; the Start screen below has not run on one yet. See
+> [What still needs checking](#what-still-needs-checking).
 
 ## What's different from stock Bazzite
 
@@ -26,9 +27,9 @@ window contents are mock-ups, not a screenshot of a running system.*
 |---|---|
 | Blue glass title bars and taskbar with blur | Flat, square window buttons; title centred |
 | Round Start button on the taskbar | Wide red close button that is always red |
-| Taskbar with pinned, grouped icons | Full-screen Start screen of tiles (button next to Start, or Meta+S) |
+| Taskbar with pinned, grouped icons | Full-screen Start screen of live tiles (the orb or the Windows key), made for a controller too |
 | Yellow manila folders and glossy icons (Oxygen) | Top-left hot corner shows all windows (Overview) |
-| Two-line clock with the date | Solid flat colours on the Start screen tiles |
+| Two-line clock with the date | Charms, search pane and Apps view |
 | Show Desktop strip at the far right, and the bottom-right hot corner | |
 | Recycle Bin on the desktop | |
 
@@ -43,6 +44,53 @@ Also:
 - About This System says WindBlows.
 - Discord, Spotify and other everyday apps install themselves (see [Apps](#apps)).
 
+## Start screen
+
+![WindBlows Start screen](art/preview-start.png)
+
+The orb and the Windows key open a Windows 8.1 Start screen in Windows 7
+glass, built for WindBlows (`system_files/usr/share/windblows/start/`).
+Most of what you'd go to the desktop for is on it: you can stay there
+unless you want a window.
+
+- **Play:** your most recent Steam game as a big tile with its art and
+  "Continue playing", the next four beside it, then Steam, Gaming Mode
+  (or Big Picture on the desktop images), Heroic, Lutris and Bottles.
+- **Live tiles:** calendar and clock, disk space, what's playing (Spotify or
+  any player, with play/pause), your pictures, recent files, the desktop.
+- **Apps view** (arrow at the bottom, or View on a controller): every app
+  and Steam game by name or by category.
+- **Search** (start typing, or Y): apps, games, settings and open windows,
+  and Windows names work too ("task manager", "control panel", "notepad").
+- **Charms** (Menu): Search, Gaming Mode, Start, Devices, Settings.
+- **Settings pane:** Wi-Fi with password entry, volume, brightness,
+  notifications on/off, power, and the tile options.
+- **Open windows** down the left edge: A switches, X closes.
+- Right-click or press and hold a tile (X on a controller) to unpin,
+  resize, move it or turn its live updates off.
+- It opens at sign-in. Turn that off under Settings, Tiles.
+
+Everything works with a mouse, a keyboard, a touchscreen, an Xbox-style
+controller or a Steam Deck, and the hints at the bottom show the buttons
+when a controller is in use:
+
+![Start screen at Steam Deck size, with controller hints](art/preview-start-controller.png)
+
+| Controller | Does |
+|---|---|
+| D-pad, left stick | Move |
+| A | Open |
+| B | Back, or close Start |
+| X | Options for a tile or app |
+| Y | Search (an on-screen keyboard comes up) |
+| Menu | Charms |
+| View | Apps view and back |
+| LB, RB | Previous or next group |
+| Hold View + Menu | Open or close Start from anywhere on the desktop |
+
+*The pictures are the real Start screen running with made-up content: the
+games, songs, photos and user are invented for the preview.*
+
 ## Apps
 
 On the first boot with internet, WindBlows downloads these from Flathub in
@@ -55,7 +103,7 @@ the closest Linux app stands in for it.
 | Steam | Steam (part of Bazzite) |
 | Discord | Discord |
 | Spotify | Spotify |
-| Microsoft Edge | Microsoft Edge (Firefox is there too) |
+| Microsoft Edge | Firefox |
 | Epic Games Launcher | Heroic: Epic, GOG and Amazon games |
 | Blender | Blender |
 | Unity Hub | Unity Hub, with the Linux Unity editors |
@@ -126,7 +174,7 @@ sudo bootc switch ghcr.io/ublue-os/bazzite:stable     # or bazzite-nvidia-open:s
 
 | Command | What it does |
 |---|---|
-| `ujust windblows-taskbar` | Replace your panels with the WindBlows taskbar and Start menu |
+| `ujust windblows-taskbar` | Replace your panels with the WindBlows taskbar and Start orb |
 | `ujust windblows-apply` | Re-apply WindBlows colours, borders and wallpaper, keep your panels |
 | `ujust windblows-undo` | Go back to the stock Bazzite look for your user |
 | `ujust windblows-startup-sound FILE` | Play your own .wav or .ogg at startup (`default` or `off` also work) |
@@ -136,8 +184,10 @@ sudo bootc switch ghcr.io/ublue-os/bazzite:stable     # or bazzite-nvidia-open:s
 
 | Keys | Does |
 |---|---|
-| Meta (Windows key) | Start menu |
-| Meta+S | Start screen (tiles) |
+| Meta (Windows key) | Start screen |
+| Meta+S | Search |
+| Meta+C | Charms |
+| Meta+X | Power user menu |
 | Meta+E | File manager |
 | Meta+R | Run (KRunner) |
 | Meta+D | Show desktop |
@@ -235,6 +285,8 @@ BASE_IMAGE=ghcr.io/ublue-os/bazzite-deck-nvidia:stable just build windblows-deck
 | `.../icons/WindBlows/` | Icon theme (made by `tools/make-folder-icons.ps1`) |
 | `.../sounds/windblows/` | Startup chime (made by `tools/make-startup-sound.ps1`) |
 | `.../windblows/apps.list`, `windblows-apps` | The apps installed on first boot, and the service that installs them |
+| `.../windblows/start/` | The Start screen (Python and QML; `windblows-start.py --check` tests every screen, `--mock` previews it on any PC) |
+| `.../plasmoids/org.windblows.startbutton/` | The Start orb on the taskbar |
 | `.../plasma-workspace/env/windblows-caches.sh` | At sign-in, clears the user's KDE icon cache and folder previews once when an update changed the icons (every file in the image has the same date, so KDE can't tell by itself) |
 | `art/` | Source art: Start button, Start screen icon, wallpaper, logo |
 | `tools/preview/` | The preview page behind the picture above |
@@ -249,7 +301,11 @@ The images build, but nobody has run WindBlows yet. On the first real install, c
 - The window borders draw right: glass, the red close button, maximised
   windows, the window shadow.
 - The first-login question appears and the taskbar layout applies.
-- The Start screen (Application Dashboard) opens from its button and Meta+S.
+- The Start screen opens at sign-in, from the orb and from the Windows key,
+  and closes again with each. Hold View + Menu on a controller does the same.
+- Start screen tiles: Steam game art, live tiles, Wi-Fi, volume and
+  brightness controls, power buttons, Gaming Mode.
+- Taskbar tray icons show white (Breeze icons follow the colour scheme).
 - The yellow folders show in Dolphin and in file dialogs.
 - The startup chime plays, and sounds good (nobody has listened to it).
 - The apps install on first boot, and the sign-in notice shows while they do.

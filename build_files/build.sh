@@ -13,7 +13,8 @@ WB_FONT="Selawik"
 
 # --- 1. Our files ------------------------------------------------------------
 cp -avf /ctx/system_files/. /
-chmod 0755 /usr/bin/windblows-apply /usr/libexec/windblows-first-login /usr/libexec/windblows-apps
+chmod 0755 /usr/bin/windblows-apply /usr/libexec/windblows-first-login /usr/libexec/windblows-apps \
+    /usr/bin/windblows-start /usr/share/windblows/start/windblows-start.py
 
 # Apps from Flathub (Discord, Spotify, ...) install on the first boot with
 # internet; see /usr/share/windblows/apps.list. Flatpaks live in /var, which a
@@ -26,8 +27,10 @@ systemctl enable windblows-apps.service
 # Dashboard). oxygen-icon-theme is the glossy, Windows 7 era icon set that the
 # WindBlows icon theme (Oxygen with yellow folders) builds on; Bazzite already
 # ships it, it is listed so a base change cannot drop it. kdialog asks existing
-# users once whether to switch layouts.
-dnf5 -y install aurorae kdeplasma-addons kdialog oxygen-icon-theme
+# users once whether to switch layouts. python3-pyside6 and python3-dbus run
+# the Start screen (/usr/share/windblows/start).
+dnf5 -y install aurorae kdeplasma-addons kdialog oxygen-icon-theme \
+    python3-pyside6 python3-dbus
 
 fc-cache -f /usr/share/fonts/selawik
 
@@ -76,6 +79,34 @@ kw --file /etc/xdg/kwinrc --group Plugins --key blurEnabled true
 kw --file /etc/xdg/kwinrc --group Plugins --key contrastEnabled true
 kw --file /etc/xdg/kwinrc --group Effect-blur --key BlurStrength 7
 kw --file /etc/xdg/kwinrc --group Effect-blur --key NoiseStrength 0
+
+# The Start screen window: no taskbar button, not in Alt+Tab or the pager, and
+# never held back by focus stealing prevention. The Deck image already has a
+# kwinrulesrc (for the Steam keyboard). KWin deletes any rule group missing
+# from an old-style "rules=" list, so add ours to the list when there is one.
+RULES=/etc/xdg/kwinrulesrc
+RG=windblows-start
+kw --file "$RULES" --group "$RG" --key Description "WindBlows Start screen"
+kw --file "$RULES" --group "$RG" --key wmclass org.windblows.Start
+kw --file "$RULES" --group "$RG" --key wmclasscomplete false
+kw --file "$RULES" --group "$RG" --key wmclassmatch 1
+for key in skiptaskbar skippager skipswitcher; do
+    kw --file "$RULES" --group "$RG" --key "$key" true
+    kw --file "$RULES" --group "$RG" --key "${key}rule" 2
+done
+kw --file "$RULES" --group "$RG" --key fsplevel 0
+kw --file "$RULES" --group "$RG" --key fsplevelrule 2
+for listkey in rules Order; do
+    list="$(kreadconfig6 --file "$RULES" --group General --key "$listkey")"
+    if [[ -n "$list" && ",$list," != *",$RG,"* ]]; then
+        kw --file "$RULES" --group General --key "$listkey" "$list,$RG"
+        count="$(kreadconfig6 --file "$RULES" --group General --key count)"
+        if [[ "$listkey" == rules && -n "$count" ]]; then
+            kw --file "$RULES" --group General --key count "$((count + 1))"
+        fi
+    fi
+done
+cat "$RULES"
 
 # Lock screen picture (Bazzite ships this file with its own wallpaper).
 kw --file /etc/xdg/kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://${WB_WALLPAPER}"
@@ -166,6 +197,13 @@ for f in \
     /usr/share/icons/hicolor/scalable/apps/windblows-start.svg \
     /usr/share/windblows/icons.stamp \
     /etc/xdg/plasma-workspace/env/windblows-caches.sh \
+    /usr/share/windblows/start/windblows-start.py \
+    /usr/share/windblows/start/qml/Main.qml \
+    /usr/share/plasma/plasmoids/org.windblows.startbutton/metadata.json \
+    /usr/share/plasma/plasmoids/org.windblows.startbutton/contents/ui/main.qml \
+    /usr/share/dbus-1/services/org.windblows.Start.service \
+    /usr/share/applications/org.windblows.Start.desktop \
+    /etc/xdg/autostart/windblows-start.desktop \
     "$WB_WALLPAPER"; do
     [[ -s "$f" ]] || { echo "missing: $f" >&2; exit 1; }
 done
@@ -173,5 +211,14 @@ ls /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.so
 # No pipe into grep -q here: grep stops at the first match, fc-list gets
 # SIGPIPE and pipefail fails the build (exit 141) although the font is there.
 [[ -n "$(fc-list "$WB_FONT")" ]] || { echo "font missing: $WB_FONT" >&2; exit 1; }
+
+# The Start screen: compile its Python once (/usr is read-only later), then
+# load every screen off-screen with sample data; any QML error fails the build.
+python3 -c 'import PySide6.QtQuick, dbus'
+python3 -m compileall -q /usr/share/windblows/start
+check_home="$(mktemp -d)"
+XDG_CONFIG_HOME="$check_home/config" XDG_CACHE_HOME="$check_home/cache" TMPDIR="$check_home" \
+    timeout 180 python3 /usr/share/windblows/start/windblows-start.py --check
+rm -rf "$check_home"
 
 echo "WindBlows build finished."

@@ -4,6 +4,11 @@ Comment=Oxygen with Windows 7 style yellow folders
 Inherits=oxygen,breeze,hicolor
 Example=folder
 DisplayDepth=32
+# Lets KDE recolour the monochrome Breeze icons this theme inherits (tray,
+# toolbars) to the text colour of whatever they sit on: white on the
+# taskbar, dark in light windows. Without it they stay Breeze dark grey,
+# which can barely be seen on the blue taskbar.
+FollowsColorScheme=true
 Directories=16x16/places,16x16/mimetypes,22x22/places,22x22/mimetypes,32x32/places,32x32/mimetypes,48x48/places,48x48/mimetypes,64x64/places,64x64/mimetypes,128x128/places,128x128/mimetypes,256x256/places,256x256/mimetypes
 
 [16x16/places]

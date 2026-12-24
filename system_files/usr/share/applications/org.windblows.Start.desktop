@@ -1,0 +1,29 @@
+[Desktop Entry]
+Type=Application
+Name=Start
+GenericName=Start screen
+Comment=Tiles, apps, games and settings in one full-screen place
+Exec=windblows-start --toggle
+Icon=windblows-start
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+OnlyShowIn=KDE;
+Actions=Search;Charms;PowerUser;
+
+# The Windows 8.1 keys: Win+S searches, Win+C opens the charms and Win+X the
+# power user menu. A lone Win key is handled by the Start orb widget.
+[Desktop Action Search]
+Name=Search
+Exec=windblows-start --search
+X-KDE-Shortcuts=Meta+S
+
+[Desktop Action Charms]
+Name=Charms
+Exec=windblows-start --charms
+X-KDE-Shortcuts=Meta+C
+
+[Desktop Action PowerUser]
+Name=Power user menu
+Exec=windblows-start --winx
+X-KDE-Shortcuts=Meta+X
