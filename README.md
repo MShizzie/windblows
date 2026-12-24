@@ -235,6 +235,7 @@ BASE_IMAGE=ghcr.io/ublue-os/bazzite-deck-nvidia:stable just build windblows-deck
 | `.../icons/WindBlows/` | Icon theme (made by `tools/make-folder-icons.ps1`) |
 | `.../sounds/windblows/` | Startup chime (made by `tools/make-startup-sound.ps1`) |
 | `.../windblows/apps.list`, `windblows-apps` | The apps installed on first boot, and the service that installs them |
+| `.../plasma-workspace/env/windblows-caches.sh` | At sign-in, clears the user's KDE icon cache and folder previews once when an update changed the icons (every file in the image has the same date, so KDE can't tell by itself) |
 | `art/` | Source art: Start button, Start screen icon, wallpaper, logo |
 | `tools/preview/` | The preview page behind the picture above |
 

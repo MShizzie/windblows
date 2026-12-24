@@ -30,9 +30,22 @@ systemctl enable windblows-apps.service
 dnf5 -y install aurorae kdeplasma-addons kdialog oxygen-icon-theme
 
 fc-cache -f /usr/share/fonts/selawik
-if command -v gtk-update-icon-cache >/dev/null; then
-    gtk-update-icon-cache -f -t /usr/share/icons/WindBlows
-fi
+
+# Icon caches. Every file in an image-based system has the same date, so a
+# stale icon-theme.cache still looks current, and programs that trust it
+# never see icons we add. The Start orb lives in hicolor, whose cache came
+# from Bazzite's packages, so rebuild every theme we put files in.
+command -v gtk-update-icon-cache >/dev/null || { echo "gtk-update-icon-cache missing" >&2; exit 1; }
+for theme in /usr/share/icons/WindBlows /usr/share/icons/hicolor; do
+    gtk-update-icon-cache -f -t "$theme"
+done
+
+# A fingerprint of the WindBlows icons. At sign-in,
+# /etc/xdg/plasma-workspace/env/windblows-caches.sh compares it with the one
+# it saw last and, when the icons changed, drops the user's KDE icon cache
+# and folder previews, which would otherwise keep showing the old pictures.
+( cd /ctx/system_files && find usr/share/icons -type f -print0 | sort -z | xargs -0 sha256sum ) \
+    | sha256sum | cut -d' ' -f1 > /usr/share/windblows/icons.stamp
 
 command -v kwriteconfig6 >/dev/null || { echo "kwriteconfig6 missing from the base image" >&2; exit 1; }
 kw() { kwriteconfig6 "$@"; }
@@ -151,6 +164,8 @@ for f in \
     /usr/share/aurorae/themes/WindBlows/WindBlowsrc \
     /usr/share/aurorae/themes/WindBlows/decoration.svg \
     /usr/share/icons/hicolor/scalable/apps/windblows-start.svg \
+    /usr/share/windblows/icons.stamp \
+    /etc/xdg/plasma-workspace/env/windblows-caches.sh \
     "$WB_WALLPAPER"; do
     [[ -s "$f" ]] || { echo "missing: $f" >&2; exit 1; }
 done

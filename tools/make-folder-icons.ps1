@@ -381,14 +381,24 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.AppendLine('Example=folder')
 [void]$sb.AppendLine('DisplayDepth=32')
 [void]$sb.AppendLine('Directories=' + ($dirs -join ','))
+# Each folder covers every size from just above the next smaller one up to its
+# own, so any size asked for is an exact match here (and only ever scaled
+# down). With Type=Fixed, KDE takes an exact match from an inherited theme
+# first, so at sizes like 80 or 96 px Breeze's scalable blue folder won.
+$owned = @($sizes | Where-Object { Test-Path (Join-Path $Out "${_}x${_}") })
 foreach ($d in $dirs) {
     $size = [int]($d -split 'x')[0]
     $ctx = if ($d -like '*/places') { 'Places' } else { 'MimeTypes' }
+    $i = [array]::IndexOf($owned, $size)
+    $min = if ($i -le 0) { 1 } else { $owned[$i - 1] + 1 }
+    $max = if ($i -eq $owned.Count - 1) { 1024 } else { $size }
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine("[$d]")
     [void]$sb.AppendLine("Size=$size")
     [void]$sb.AppendLine("Context=$ctx")
-    [void]$sb.AppendLine('Type=Fixed')
+    [void]$sb.AppendLine('Type=Scalable')
+    [void]$sb.AppendLine("MinSize=$min")
+    [void]$sb.AppendLine("MaxSize=$max")
 }
 [IO.File]::WriteAllText((Join-Path $Out 'index.theme'), $sb.ToString().Replace("`r`n", "`n"), (New-Object Text.UTF8Encoding $false))
 Copy-Item (Join-Path $Oxygen 'LICENSES/LGPL-3.0-or-later.txt') (Join-Path $Out 'LICENSE-LGPL-3.0-or-later.txt')
